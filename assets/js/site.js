@@ -65,6 +65,13 @@
           msg.textContent = '';
         } finally { btns.forEach(b => { b.disabled = false; }); }
       }
+      if (via !== 'email' && LIVE) {
+        // WhatsApp chosen: still email a copy to info@ so no enquiry is lost if the chat is never sent
+        try {
+          fetch('/wp-json/rmww/v1/enquiry', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ form: title + ' (WhatsApp chosen)', fields: rows, page: location.href, hp: hp.value }) });
+        } catch (err) { /* WhatsApp still opens */ }
+      }
       if (via === 'email') location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(title + ' (website)')}&body=${encodeURIComponent(text)}`;
       else window.open(`https://wa.me/${WA}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
       msg.textContent = via === 'email' ? 'Your email app has opened with the details filled in.' : 'WhatsApp has opened with your message ready to send.';
